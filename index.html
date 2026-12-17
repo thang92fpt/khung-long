@@ -126,87 +126,103 @@ h1{margin:4px 0 0;font-size:clamp(32px,7vw,52px);line-height:1.05;font-weight:80
 const $ = id => document.getElementById(id);
 const S = 'stroke="#2d1f14" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9Z" fill="#ffc531" stroke="#d9901a" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-const FOS = {b:'#f1e6cb', d:'#d9c8a2', l:'#f1e6cb', a:'#e2d2ac', fossil:1};
-const eye = (x, y, p, r = 7) => p.fossil
-  ? `<circle cx="${x}" cy="${y}" r="${r - 1}" fill="#7a6648" ${S}/>`
-  : `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${S}/><circle cx="${x + 2}" cy="${y}" r="${r / 2}" fill="#2d1f14"/><circle cx="${x + 3}" cy="${y - 1.5}" r="1.3" fill="#fff"/>`;
-const leg = (x, y, w, h, f) => `<path d="M${x} ${y} L${x} ${y + h - 4} Q${x} ${y + h} ${x + 4} ${y + h} L${x + w - 2} ${y + h} Q${x + w + 2} ${y + h} ${x + w} ${y + h - 6} L${x + w} ${y}Z" fill="${f}" ${S}/>`;
+const FOS = {b:'#f1e6cb', h:'#fffaf0', d:'#dccba5', l:'#f7efdc', a:'#e4d4ae', o:'#6e5a3e', fossil:1};
+let uid = 0;
+const ol = p => `stroke="${p.o}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const eye = (x, y, p, s = 1) => p.fossil
+  ? `<ellipse cx="${x}" cy="${y}" rx="${8 * s}" ry="${9 * s}" fill="#8a7454" ${ol(p)}/>`
+  : `<ellipse cx="${x}" cy="${y}" rx="${9 * s}" ry="${10 * s}" fill="#fff" ${ol(p)}/>
+     <ellipse cx="${x + 2 * s}" cy="${y + 1 * s}" rx="${6.2 * s}" ry="${7.2 * s}" fill="#2a1c14"/>
+     <circle cx="${x + 4 * s}" cy="${y - 2.5 * s}" r="${2.6 * s}" fill="#fff"/><circle cx="${x}" cy="${y + 4 * s}" r="${1.3 * s}" fill="#fff"/>`;
+const cheek = (x, y, p) => p.fossil ? '' : `<ellipse cx="${x}" cy="${y}" rx="7" ry="4.2" fill="#ff7f96" opacity=".55"/>`;
+const smile = (d, p) => `<path d="${d}" fill="none" ${ol(p)}/>`;
+const leg = (x, y, w, h, f, p) => `<path d="M${x - 2} ${y} Q${x - 5} ${y + h * .55} ${x} ${y + h - 9} Q${x} ${y + h} ${x + 9} ${y + h} L${x + w - 9} ${y + h} Q${x + w} ${y + h} ${x + w} ${y + h - 9} Q${x + w + 5} ${y + h * .55} ${x + w + 2} ${y}Z" fill="${f}" ${ol(p)}/>
+  <path d="M${x + 3} ${y + h - 1} q${w / 4 - 1.5} -7 ${w / 2 - 3} 0 M${x + w / 2} ${y + h - 1} q${w / 4 - 1.5} -7 ${w / 2 - 3} 0" fill="${p.l}" stroke="${p.o}" stroke-width="2"/>`;
+const spots = (arr, p) => arr.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${p.a}" opacity=".75"/>`).join('');
+const stripes = (cx, cy, w, n, p) => Array.from({length:n}, (_, i) => `<path d="M${cx - w / 2 + i * 2} ${cy - 10 + i * 9} Q${cx} ${cy - 6 + i * 9} ${cx + w / 2 - i * 2} ${cy - 10 + i * 9}" fill="none" stroke="${p.o}" stroke-width="1.6" opacity=".25"/>`).join('');
 
 const DINOS = [
-  {id:'rex', name:'Khủng long bạo chúa', food:'thit', p:{b:'#e2574c', d:'#b23a31', l:'#f8c77d', a:'#a3332b'},
+  {id:'rex', name:'Khủng long bạo chúa', food:'thit', p:{b:'#ef6a5b', h:'#ffa592', d:'#c9483d', l:'#ffe1a8', a:'#c43f35', o:'#7a2a22'},
    fact:'Khủng long bạo chúa có hàm răng to và sắc. Nó ăn thịt.',
-   draw:p => `<path d="M72 100 Q64 128 66 146 L86 146 Q84 128 94 108Z" fill="${p.d}" ${S}/>
-    <path d="M8 92 Q50 72 96 70 Q122 68 132 52 Q136 26 160 20 L184 22 Q197 25 196 38 L195 50 Q194 58 184 58 L162 60 Q154 64 154 82 Q152 112 122 116 Q84 122 58 106 Q34 98 8 92Z" fill="${p.b}" ${S}/>
-    <path d="M72 106 Q100 118 128 112 Q146 104 150 84 Q146 100 126 105 Q100 110 72 106Z" fill="${p.l}"/>
-    <circle cx="62" cy="86" r="5" fill="${p.a}"/><circle cx="84" cy="78" r="6" fill="${p.a}"/><circle cx="108" cy="76" r="4.5" fill="${p.a}"/><circle cx="146" cy="36" r="4" fill="${p.a}"/>
-    ${leg(100, 104, 20, 42, p.b)}
-    <path d="M148 80 Q160 84 162 95 L155 96 Q152 89 144 88Z" fill="${p.b}" ${S}/>
-    ${eye(166, 34, p)}<circle cx="190" cy="30" r="1.8" fill="#2d1f14"/>
-    <path d="M194 50 Q180 53 164 50" fill="none" ${S}/>
-    <path d="M171 51 l3 5 l3 -5 M180 51.5 l3 5 l3 -5" fill="#fff" stroke="#2d1f14" stroke-width="2" stroke-linejoin="round"/>`},
-  {id:'codai', name:'Khủng long cổ dài', food:'cay', p:{b:'#3fa7c9', d:'#287d9c', l:'#c4ebf5', a:'#287d9c'},
+   draw:(p, G) => `${leg(84, 112, 22, 36, p.d, p)}
+    <path d="M70 104 Q36 100 10 80 Q18 118 78 128Z" fill="${G}" ${ol(p)}/>
+    <path d="M60 110 Q62 72 100 68 Q136 68 142 100 Q144 134 104 138 Q66 138 60 110Z" fill="${G}" ${ol(p)}/>
+    <path d="M86 126 Q88 98 116 94 Q134 98 134 116 Q126 134 102 135 Q90 133 86 126Z" fill="${p.l}"/>${stripes(112, 110, 40, 3, p)}
+    ${spots([[78, 86, 5], [96, 78, 4], [32, 96, 3.5], [50, 100, 4]], p)}
+    ${leg(106, 116, 24, 32, G, p)}
+    <path d="M134 90 Q148 88 150 100 Q143 104 136 100Z" fill="${G}" ${ol(p)}/>
+    <path d="M108 62 Q102 22 140 14 Q180 8 192 34 Q199 54 186 66 Q170 78 140 77 Q114 76 108 62Z" fill="${G}" ${ol(p)}/>
+    ${spots([[124, 30, 4], [134, 20, 3]], p)}
+    <path d="M152 61 l3 6 l3 -5 M168 63 l3 5.5 l3 -5.5" fill="#fff" stroke="${p.o}" stroke-width="2" stroke-linejoin="round"/>
+    ${smile('M146 58 Q168 70 188 56', p)}<ellipse cx="186" cy="34" rx="2.2" ry="1.6" fill="${p.o}"/>
+    ${eye(150, 38, p)}${cheek(170, 52, p)}`},
+  {id:'codai', name:'Khủng long cổ dài', food:'cay', p:{b:'#3fb0d6', h:'#8fdcf3', d:'#2a8bb0', l:'#d6f3fb', a:'#2581a6', o:'#164f66'},
    fact:'Khủng long cổ dài có cái cổ rất dài, ăn được lá cây trên cao.',
-   draw:p => `${leg(62, 110, 15, 38, p.d)}${leg(118, 110, 15, 38, p.d)}
-    <path d="M48 100 Q20 104 4 128 Q28 120 54 118Z" fill="${p.b}" ${S}/>
-    <path d="M126 92 Q146 62 148 22 L170 20 Q168 66 146 108Z" fill="${p.b}" ${S}/>
-    <ellipse cx="98" cy="104" rx="54" ry="30" fill="${p.b}" ${S}/>
-    <ellipse cx="100" cy="118" rx="38" ry="10" fill="${p.l}"/>
-    <circle cx="80" cy="92" r="6" fill="${p.a}"/><circle cx="102" cy="86" r="7" fill="${p.a}"/><circle cx="122" cy="94" r="5" fill="${p.a}"/><circle cx="154" cy="56" r="4" fill="${p.a}"/>
-    ${leg(78, 114, 16, 34, p.b)}${leg(132, 112, 16, 36, p.b)}
-    <ellipse cx="166" cy="20" rx="21" ry="12" fill="${p.b}" ${S}/>
-    ${eye(168, 15, p, 5.5)}<path d="M176 25 Q182 26 186 21" fill="none" ${S}/>`},
-  {id:'basung', name:'Khủng long ba sừng', food:'cay', p:{b:'#f4b23e', d:'#c9861d', l:'#fff1c9', a:'#ee6a4c'},
+   draw:(p, G) => `${leg(64, 114, 17, 34, p.d, p)}${leg(120, 114, 17, 34, p.d, p)}
+    <path d="M56 106 Q26 112 8 94 Q12 126 62 128Z" fill="${G}" ${ol(p)}/>
+    <path d="M118 98 Q132 60 138 32 Q142 14 158 14 Q170 16 168 32 Q162 66 152 104Z" fill="${G}" ${ol(p)}/>
+    <ellipse cx="96" cy="108" rx="50" ry="32" fill="${G}" ${ol(p)}/>
+    <ellipse cx="98" cy="123" rx="32" ry="11" fill="${p.l}"/>
+    ${spots([[76, 92, 6], [98, 86, 7], [120, 96, 5], [62, 104, 4], [150, 50, 3.5], [146, 70, 4]], p)}
+    ${leg(80, 118, 19, 30, G, p)}${leg(134, 116, 19, 32, G, p)}
+    <path d="M140 30 Q136 6 164 4 Q192 4 194 22 Q194 38 172 40 Q146 42 140 30Z" fill="${G}" ${ol(p)}/>
+    ${eye(160, 20, p, .8)}${cheek(180, 30, p)}${smile('M178 33 Q186 34 190 28', p)}`},
+  {id:'basung', name:'Khủng long ba sừng', food:'cay', p:{b:'#f7b941', h:'#ffdc8c', d:'#d89422', l:'#fff3d2', a:'#ef6f52', o:'#7a4d0c'},
    fact:'Khủng long ba sừng có ba cái sừng trên đầu. Nó ăn cỏ và lá cây.',
-   draw:p => `${leg(58, 112, 17, 34, p.d)}${leg(112, 112, 17, 34, p.d)}
-    <path d="M46 96 Q20 98 6 114 Q28 114 50 112Z" fill="${p.b}" ${S}/>
-    <ellipse cx="92" cy="100" rx="52" ry="32" fill="${p.b}" ${S}/>
-    <ellipse cx="92" cy="116" rx="36" ry="9" fill="${p.l}"/>
-    <circle cx="70" cy="88" r="5" fill="${p.d}"/><circle cx="92" cy="80" r="6" fill="${p.d}"/><circle cx="112" cy="90" r="5" fill="${p.d}"/>
-    ${leg(74, 116, 18, 30, p.b)}${leg(124, 114, 18, 32, p.b)}
-    <path d="M126 62 Q150 36 176 50 Q188 74 174 100 Q150 106 130 96Z" fill="${p.a}" ${S}/>
-    <circle cx="146" cy="52" r="4" fill="${p.l}"/><circle cx="166" cy="54" r="4" fill="${p.l}"/><circle cx="176" cy="74" r="4" fill="${p.l}"/>
-    <path d="M140 82 Q160 70 182 84 Q196 96 196 104 Q184 114 160 112 Q140 108 140 82Z" fill="${p.b}" ${S}/>
-    <path d="M146 80 Q150 56 168 44 Q158 62 158 80Z" fill="${p.l}" ${S}/>
-    <path d="M158 78 Q168 52 190 44 Q176 62 170 82Z" fill="${p.l}" ${S}/>
-    <path d="M186 88 L193 74 L195 93Z" fill="${p.l}" ${S}/>
-    ${eye(168, 90, p, 6)}<path d="M186 105 Q178 108 170 103" fill="none" ${S}/>`},
-  {id:'gailung', name:'Khủng long gai lưng', food:'cay', p:{b:'#8c6bd6', d:'#6448ad', l:'#e4dbff', a:'#f4a93b'},
+   draw:(p, G) => `${leg(60, 116, 19, 32, p.d, p)}${leg(108, 116, 19, 32, p.d, p)}
+    <path d="M54 104 Q28 106 10 118 Q30 128 58 122Z" fill="${G}" ${ol(p)}/>
+    <ellipse cx="88" cy="108" rx="46" ry="31" fill="${G}" ${ol(p)}/>
+    <ellipse cx="88" cy="123" rx="30" ry="10" fill="${p.l}"/>
+    ${spots([[68, 94, 5], [88, 86, 6], [106, 96, 4.5]], p)}
+    ${leg(74, 120, 20, 28, G, p)}${leg(116, 120, 20, 28, G, p)}
+    <path d="M116 94 Q108 38 148 28 Q188 24 192 62 Q194 94 166 106Z" fill="${p.a}" ${ol(p)}/>
+    ${[[126, 52], [138, 38], [156, 32], [174, 36], [186, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${p.l}" stroke="${p.o}" stroke-width="2"/>`).join('')}
+    <path d="M128 86 Q130 58 160 58 Q192 60 196 88 Q198 110 172 113 Q136 115 128 86Z" fill="${G}" ${ol(p)}/>
+    <path d="M146 66 Q142 42 152 28 Q160 44 158 64Z" fill="${p.l}" ${ol(p)}/>
+    <path d="M168 64 Q170 40 184 30 Q186 50 178 68Z" fill="${p.l}" ${ol(p)}/>
+    <path d="M186 80 Q190 68 198 64 Q198 76 194 84Z" fill="${p.l}" ${ol(p)}/>
+    ${eye(160, 82, p, .9)}${cheek(178, 98, p)}${smile('M188 100 Q180 106 172 102', p)}`},
+  {id:'gailung', name:'Khủng long gai lưng', food:'cay', p:{b:'#9a7be3', h:'#c8b5f7', d:'#7458c2', l:'#ece5ff', a:'#ffaf45', o:'#3f2b78'},
    fact:'Khủng long gai lưng có nhiều tấm gai trên lưng. Nó ăn lá cây.',
-   draw:p => [[52,82],[72,66],[95,60],[118,62],[140,74]].map(([x, y]) => `<path d="M${x - 12} ${y + 18} Q${x - 9} ${y - 8} ${x} ${y - 18} Q${x + 9} ${y - 8} ${x + 12} ${y + 18}Z" fill="${p.a}" ${S}/>`).join('') + `
-    ${leg(60, 108, 17, 38, p.d)}${leg(120, 108, 17, 38, p.d)}
-    <path d="M48 100 Q22 96 8 82 Q16 108 52 118Z" fill="${p.b}" ${S}/>
-    <path d="M12 90 L0 74 L22 86Z" fill="${p.l}" ${S}/><path d="M22 96 L14 78 L32 92Z" fill="${p.l}" ${S}/>
-    <path d="M40 110 Q50 70 100 68 Q150 68 164 104 Q150 124 100 124 Q60 124 40 110Z" fill="${p.b}" ${S}/>
-    <path d="M60 116 Q100 126 140 116 Q100 120 60 116Z" fill="${p.l}" ${S}/>
-    <circle cx="76" cy="92" r="5" fill="${p.d}"/><circle cx="100" cy="86" r="6" fill="${p.d}"/><circle cx="124" cy="92" r="5" fill="${p.d}"/>
-    ${leg(76, 112, 18, 34, p.b)}${leg(136, 110, 18, 36, p.b)}
-    <path d="M150 92 Q170 96 180 102 Q196 106 194 118 Q186 128 170 122 Q160 118 150 114Z" fill="${p.b}" ${S}/>
-    ${eye(180, 108, p, 5)}<path d="M193 119 Q186 121 182 118" fill="none" ${S}/>`},
-  {id:'baygiap', name:'Khủng long bọc giáp', food:'cay', p:{b:'#c98a4b', d:'#9b6330', l:'#f4d8a8', a:'#7d4c22'},
+   draw:(p, G) => [[50, 84], [70, 68], [94, 62], [118, 64], [138, 76]].map(([x, y]) => `<path d="M${x - 13} ${y + 18} Q${x - 12} ${y - 6} ${x} ${y - 18} Q${x + 12} ${y - 6} ${x + 13} ${y + 18}Z" fill="${p.a}" ${ol(p)}/>`).join('') + `
+    ${leg(60, 112, 18, 36, p.d, p)}${leg(118, 112, 18, 36, p.d, p)}
+    <path d="M48 104 Q24 100 10 86 Q16 116 52 122Z" fill="${G}" ${ol(p)}/>
+    <path d="M14 92 L2 78 L24 88Z M24 98 L16 80 L34 94Z" fill="${p.l}" ${ol(p)}/>
+    <path d="M40 114 Q44 76 96 74 Q146 74 156 108 Q150 132 98 132 Q52 132 40 114Z" fill="${G}" ${ol(p)}/>
+    <path d="M60 122 Q98 134 138 122 Q120 130 98 130 Q74 130 60 122Z" fill="${p.l}"/>
+    ${spots([[72, 96, 5], [96, 88, 6], [120, 96, 5]], p)}
+    ${leg(76, 116, 20, 32, G, p)}${leg(132, 114, 20, 34, G, p)}
+    <path d="M140 102 Q146 82 170 82 Q194 84 196 104 Q194 122 170 122 Q146 122 140 102Z" fill="${G}" ${ol(p)}/>
+    ${eye(166, 98, p, .85)}${cheek(182, 110, p)}${smile('M190 112 Q184 117 176 114', p)}`},
+  {id:'baygiap', name:'Khủng long bọc giáp', food:'cay', p:{b:'#d6955a', h:'#f2c393', d:'#b0723b', l:'#fbe3c0', a:'#8f5a2c', o:'#5b3615'},
    fact:'Khủng long bọc giáp có lớp áo giáp cứng và cái đuôi như cái búa. Nó ăn cây cỏ.',
-   draw:p => `${leg(56, 112, 18, 34, p.d)}${leg(118, 112, 18, 34, p.d)}
-    <path d="M50 102 Q30 104 18 102 L18 114 Q30 116 52 118Z" fill="${p.b}" ${S}/>
-    <ellipse cx="16" cy="108" rx="14" ry="11" fill="${p.d}" ${S}/>
-    <path d="M38 120 Q42 68 100 66 Q158 68 164 120Z" fill="${p.b}" ${S}/>
-    ${[[60,104],[82,98],[104,96],[126,98],[146,106],[70,84],[94,78],[118,80],[138,88],[104,96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${p.a}" stroke="#2d1f14" stroke-width="2"/>`).join('')}
-    ${[50, 72, 94, 116, 138, 158].map(x => `<path d="M${x - 7} 120 L${x} 130 L${x + 7} 120Z" fill="${p.l}" ${S}/>`).join('')}
-    ${leg(74, 116, 18, 30, p.b)}${leg(134, 116, 18, 30, p.b)}
-    <path d="M150 100 Q172 90 188 104 Q192 118 176 122 L154 122Z" fill="${p.b}" ${S}/>
-    ${eye(172, 104, p, 5.5)}<path d="M188 114 Q182 117 176 114" fill="none" ${S}/>`},
-  {id:'bay', name:'Khủng long bay', food:'thit', p:{b:'#5e8fe0', d:'#3d6ac0', l:'#d3e2ff', a:'#f6b64a'},
+   draw:(p, G) => `${leg(56, 114, 20, 34, p.d, p)}${leg(116, 114, 20, 34, p.d, p)}
+    <path d="M48 106 Q30 104 20 100 L20 116 Q32 118 52 122Z" fill="${G}" ${ol(p)}/>
+    <ellipse cx="16" cy="108" rx="15" ry="12" fill="${p.a}" ${ol(p)}/><ellipse cx="12" cy="104" rx="5" ry="3" fill="${p.h}" opacity=".6"/>
+    <path d="M36 122 Q38 68 100 66 Q160 68 164 122Z" fill="${G}" ${ol(p)}/>
+    ${[[56, 108], [78, 100], [100, 98], [122, 100], [144, 108], [66, 86], [88, 80], [112, 80], [134, 88]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="7" fill="${p.a}" stroke="${p.o}" stroke-width="2"/><ellipse cx="${x - 2}" cy="${y - 2.5}" rx="4" ry="2" fill="${p.h}" opacity=".7"/>`).join('')}
+    ${[48, 70, 92, 114, 136, 156].map(x => `<path d="M${x - 7} 121 L${x} 131 L${x + 7} 121Z" fill="${p.l}" ${ol(p)}/>`).join('')}
+    ${leg(74, 118, 20, 30, G, p)}${leg(134, 118, 20, 30, G, p)}
+    <path d="M146 104 Q150 86 172 86 Q194 88 196 106 Q194 124 172 124 Q150 124 146 104Z" fill="${G}" ${ol(p)}/>
+    ${eye(170, 100, p, .85)}${cheek(184, 112, p)}${smile('M191 114 Q185 119 178 116', p)}`},
+  {id:'bay', name:'Khủng long bay', food:'thit', fly:1, p:{b:'#5c9ce8', h:'#a6cdff', d:'#3e78c8', l:'#e2edff', a:'#ff9f43', o:'#1f4580'},
    fact:'Khủng long bay có đôi cánh rất to. Nó bay trên trời và bắt cá để ăn.',
-   draw:p => `<path d="M100 78 Q60 44 4 54 Q38 70 46 100 Q74 90 100 100Z" fill="${p.b}" ${S}/>
-    <path d="M100 78 Q140 44 196 54 Q162 70 154 100 Q126 90 100 100Z" fill="${p.b}" ${S}/>
-    <path d="M96 84 Q70 70 44 96 Q72 90 98 98Z M104 84 Q130 70 156 96 Q128 90 102 98Z" fill="${p.d}"/>
-    <ellipse cx="100" cy="96" rx="14" ry="24" fill="${p.l}" ${S}/>
-    <path d="M94 118 L88 132 M106 118 L112 132" fill="none" ${S}/>
-    <path d="M90 66 Q98 46 112 52 L156 62 L114 68 Q102 74 90 66Z" fill="${p.b}" ${S}/>
-    <path d="M114 66 L152 62" fill="none" stroke="#2d1f14" stroke-width="2"/>
-    <path d="M94 58 L66 40 L100 52Z" fill="${p.a}" ${S}/>
-    ${eye(104, 58, p, 5)}`}
+   draw:(p, G) => `<path d="M96 84 Q62 40 6 50 Q24 62 26 82 Q44 78 54 92 Q66 84 80 98 Q88 94 98 102Z" fill="${G}" ${ol(p)}/>
+    <path d="M104 84 Q138 40 194 50 Q176 62 174 82 Q156 78 146 92 Q134 84 120 98 Q112 94 102 102Z" fill="${G}" ${ol(p)}/>
+    <path d="M92 88 Q66 66 34 74 Q48 80 54 90 Q70 84 82 96Z M108 88 Q134 66 166 74 Q152 80 146 90 Q130 84 118 96Z" fill="${p.d}" opacity=".5"/>
+    <path d="M92 120 L88 132 M108 120 L112 132" fill="none" stroke="${p.a}" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="100" cy="100" rx="19" ry="23" fill="${G}" ${ol(p)}/>
+    <ellipse cx="100" cy="106" rx="11" ry="14" fill="${p.l}"/>
+    <path d="M90 52 Q70 32 56 34 Q68 50 92 62Z" fill="${p.a}" ${ol(p)}/>
+    <path d="M118 56 Q152 56 166 64 Q148 72 118 70Z" fill="${p.a}" ${ol(p)}/>
+    <circle cx="104" cy="60" r="21" fill="${G}" ${ol(p)}/>
+    ${eye(104, 58, p, .85)}${cheek(116, 70, p)}`}
 ];
 const byId = Object.fromEntries(DINOS.map(d => [d.id, d]));
-const svg = (d, fossil, flip) => `<svg viewBox="0 0 200 160" aria-hidden="true">${flip ? '<g transform="translate(200 0) scale(-1 1)">' : '<g>'}${d.draw(fossil ? FOS : d.p)}</g></svg>`;
+const svg = (d, fossil, flip) => {
+  const p = fossil ? FOS : d.p, u = 'g' + (++uid);
+  return `<svg viewBox="0 0 200 160" aria-hidden="true"><defs><radialGradient id="${u}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${p.h}"/><stop offset="1" stop-color="${p.b}"/></radialGradient></defs><g${flip ? ' transform="translate(200 0) scale(-1 1)"' : ''}>${d.fly ? '<ellipse cx="100" cy="154" rx="40" ry="4" fill="#000" opacity=".1"/>' : '<ellipse cx="100" cy="149" rx="74" ry="6" fill="#000" opacity=".14"/>'}${d.draw(p, `url(#${u})`)}</g></svg>`;
+};
 const FOOD = {
   cay:{label:'Lá cây', word:'lá cây', art:`<svg viewBox="0 0 100 100"><path d="M50 96 Q50 70 50 46" fill="none" ${S} stroke-width="4"/>
     <path d="M50 70 Q16 66 10 34 Q42 36 50 70Z" fill="#4caf50" ${S}/><path d="M50 62 Q84 58 92 26 Q58 28 50 62Z" fill="#66c25a" ${S}/>
